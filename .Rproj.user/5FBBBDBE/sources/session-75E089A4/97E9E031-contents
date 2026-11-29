@@ -115,7 +115,7 @@ rain_2025 <- rainfall %>%
          country = fct_reorder(country, anomaly))
 
 wet_dry <- scale_colour_manual(
-  values = c(`TRUE` = "#018571", `FALSE` = "#a6611a"),
+  values = c(`TRUE` = "#2a4291", `FALSE` = "#de7518"),
   labels = c(`TRUE` = "Wetter", `FALSE` = "Drier"),
   name = NULL)
 
@@ -125,7 +125,7 @@ p1 <- ggplot(rain_2025, aes(x = anomaly, y = country)) +
   geom_text(aes(x = 6, label = sprintf("SE = %.1f mm", se)),
             hjust = 1, size = 3.5, colour = "grey30") +
   wet_dry +
-  labs(title = "ggplot2: one estimate per country", x = NULL, y = NULL) +
+  labs(title = "ggplot2", x = NULL, y = NULL) +
   theme_minimal(base_size = 13)
 
 p2 <- ggplot(rain_2025, aes(x = anomaly_dist, y = country)) +
@@ -134,7 +134,7 @@ p2 <- ggplot(rain_2025, aes(x = anomaly_dist, y = country)) +
                     times = 100, alpha = 0.3, size = 3) +
   wet_dry +
   guides(colour = guide_legend(override.aes = list(alpha = 1))) +
-  labs(title = "ggdibbler: 100 plausible values per country",
+  labs(title = "ggdibbler",
        x = "Rainfall anomaly (mm)", y = NULL) +
   theme_minimal(base_size = 13)
 
@@ -197,8 +197,8 @@ In the `ggdibbler` version, I am trying to show which side of normal each observ
 To do that, I turn each cell's distribution into the chance that year was wetter and give ggdibbler a yes/no distribution:
 
 ```{r}
-#| fig-width: 12
-#| fig-height: 7
+#| fig-width: 10
+#| fig-height: 5
 
 rain_recent <- rainfall_dist |>
   filter(year >= 2016) |>                          # fewer years = bigger tiles
@@ -206,23 +206,34 @@ rain_recent <- rainfall_dist |>
          p_wetter    = 1 - cdf(anomaly_dist, 0),   # chance it was wetter than normal
          wetter_dist = dist_bernoulli(p_wetter))   # a "wetter? yes/no" distribution
 
+# Countries with at least 2 years we can't call with 95% confidence
+uncertain_countries <- rain_recent |>
+  group_by(country) |>
+  summarise(close_calls = sum(p_wetter > 0.05 & p_wetter < 0.95)) |>
+  filter(close_calls >= 2) |>
+  pull(country)
+
+rain_uncertain <- rain_recent |>
+  filter(country %in% uncertain_countries) |>
+  mutate(country = fct_drop(country))              # remove empty rows
+
 wet_dry <- scale_fill_manual(
-  values = c(`TRUE` = "#018571", `FALSE` = "#a6611a"),
+  values = c(`TRUE` = "#2a4291", `FALSE` = "#de7518"),
   labels = c(`TRUE` = "Wetter than usual", `FALSE` = "Drier than usual"),
   name = NULL)
 
-p_tile1 <- ggplot(rain_recent, aes(x = year, y = country, fill = anomaly > 0)) +
+p_tile1 <- ggplot(rain_uncertain, aes(x = year, y = country, fill = anomaly > 0)) +
   geom_tile(colour = "white") +
   wet_dry +
-  labs(title = "ggplot2: best guess", x = NULL, y = NULL) +
+  labs(title = "ggplot2", x = NULL, y = NULL) +
   theme_access
 
-p_tile2 <- ggplot(rain_recent, aes(x = year, y = country)) +
-  geom_tile_sample(aes(fill = wetter_dist), times = 50, alpha = 1) +
-  geom_tile(fill = NA, colour = "white") +      # cell borders, same as the left panel
+p_tile2 <- ggplot(rain_uncertain, aes(x = year, y = country)) +
+  geom_tile_sample(aes(fill = wetter_dist), times = 20, alpha = 1) +
+  geom_tile(fill = NA, colour = "white") +         # cell borders, same as the left panel
   wet_dry +
   guides(fill = "none") +
-  labs(title = "ggdibbler: 10 plausible versions", x = NULL, y = NULL) +
+  labs(title = "ggdibbler", x = NULL, y = NULL) +
   theme_access
 
 (p_tile1 + p_tile2) +

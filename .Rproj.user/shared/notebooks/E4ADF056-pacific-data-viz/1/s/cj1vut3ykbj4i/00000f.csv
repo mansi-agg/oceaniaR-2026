@@ -1,3 +1,0 @@
-"0","samoa <- rainfall |>"
-"0","  filter(country == ""American Samoa"") %>%"
-"0","  mutate(anomaly_dist = dist_normal(anomaly, se))"
