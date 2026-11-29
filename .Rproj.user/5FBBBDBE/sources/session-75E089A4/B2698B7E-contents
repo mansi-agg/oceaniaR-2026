@@ -1,0 +1,49 @@
+---
+title: "Visualising uncertainty in Pacific rainfall anomalies"
+format: html
+---
+
+```{r}
+#| message: false
+library(httr2)
+library(distributional)
+library(ggdibbler)
+library(tidyverse)
+```
+
+## Getting the data
+
+The data comes from the Pacific Data Hub. Here's how to download it yourself:
+
+```{r}
+#| eval: false
+rainfall_raw <- request("https://stats-sdmx-disseminate.pacificdata.org/rest/data/SPC,DF_CLIMATE_CHANGE,1.0/A.RAIN_ANOM.") |>
+  req_headers(Accept = "application/vnd.sdmx.data+csv;version=2.0.0;labels=both") |>
+  req_perform() |>
+  resp_body_string() |>
+  read_csv()
+```
+
+For this vignette we use a saved copy:
+
+```{r}
+#| message: false
+rainfall <- read_csv("rainfall-anomalies-unfiltered.csv") |>
+  filter(CLIMATE_CHANGE_INDICATORS == "RAIN_ANOM") |>
+  select(code = GEO_PICT,
+         country = `Pacific Island Countries and territories`,
+         year = TIME_PERIOD,
+         anomaly = OBS_VALUE,
+         se = ERROR_VAL)
+
+glimpse(rainfall)
+```
+
+## Turning the estimate and SE into a distribution
+
+```{r}
+rainfall <- rainfall |>
+  mutate(anomaly_dist = dist_normal(anomaly, se))
+
+rainfall
+```

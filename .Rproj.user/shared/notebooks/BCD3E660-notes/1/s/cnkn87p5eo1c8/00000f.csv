@@ -1,0 +1,32 @@
+"0","library(distributional)"
+"2","Warning: package ‘distributional’ was built under R version 4.2.3"
+"0","library(dplyr)"
+"2","Warning: package ‘dplyr’ was built under R version 4.2.3"
+"2","
+Attaching package: ‘dplyr’
+
+"
+"2","The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+"
+"2","The following objects are masked from ‘package:dbplyr’:
+
+    ident, sql
+
+"
+"2","The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+"
+"0","library(sf)"
+"2","Warning: package ‘sf’ was built under R version 4.2.3"
+"2","Linking to GEOS 3.11.0, GDAL 3.5.3, PROJ 9.1.0; sf_use_s2() is TRUE
+"
+"0","library(ggplot2)"
+"0","library(ggdibbler)"
+"0","library(patchwork)"
+"0",""
+"0","set.seed(1343)"
