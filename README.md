@@ -4,5 +4,6 @@ Issue: https://github.com/StatSocAus/oceaniar-2026/issues/9 and kind of merged i
 [Pacific Data Viz Challenge datasets](https://pacificdatavizchallenge.org/#official-datasets--theme).
 
 
-**[You can check out the Quarto document here! →](https://htmlpreview.github.io/?https://github.com/mansi-agg/oceaniaR-2026/blob/main/pacific-data-viz.html)**
+You can check out the [`ggdibbler` vignette](https://harriet-mason.github.io/ggdibbler/articles/B_pacificvis.html) and see what we produced!
+
 
